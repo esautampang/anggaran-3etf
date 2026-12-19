@@ -114,7 +114,7 @@
           <div>
             <span class="text-xs font-medium text-emerald-100">Total Portofolio Bersih</span>
             <div id="pfNetWorth" class="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight">Rp 0</div>
-            <p id="pfNetWorthSub" class="text-xs text-emerald-100 mt-1">Dana Darurat + XTB S&amp;P 500 + 3-ETF Baru</p>
+            <p id="pfNetWorthSub" class="text-xs text-emerald-100 mt-1">Uang Nganggur &amp; Harian + Dana Darurat + Investasi</p>
           </div>
           <button type="button" id="btnQuickGoInput" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition shrink-0">
             <i data-lucide="plus" class="w-4 h-4"></i>
@@ -155,6 +155,28 @@
           <div class="col-span-2 sm:col-span-1">
             <span class="text-slate-500 block">Sisa Kekurangan</span>
             <span id="pfEfRemain" class="font-semibold text-amber-600">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Uang Nganggur & Harian Card -->
+      <div class="card p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+              <i data-lucide="banknote" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Uang Nganggur &amp; Harian</h2>
+              <p class="text-[11px] text-slate-500">Gabungan kas tersedia &amp; sisa uang kebutuhan harian</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="pfCashBadge" class="text-base font-extrabold text-teal-700 hidden sm:inline">Rp 0</span>
+            <div class="relative w-full sm:w-44">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+              <input id="assetCash" type="number" min="0" step="10000" class="w-full pl-9 pr-3 py-2 rounded-lg border border-teal-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
           </div>
         </div>
       </div>
@@ -232,7 +254,7 @@
       <!-- Composition Chart -->
       <div class="card p-4 sm:p-5">
         <h2 class="text-sm font-bold text-slate-900 mb-1">Komposisi Portofolio</h2>
-        <p class="text-xs text-slate-500 mb-3">Pembagian Dana Darurat, XTB S&amp;P 500, dan 3-ETF Baru</p>
+        <p class="text-xs text-slate-500 mb-3">Pembagian Kas Harian, Dana Darurat, XTB S&amp;P 500, dan 3-ETF Baru</p>
         <div class="relative h-64">
           <canvas id="chartPortfolio"></canvas>
         </div>
@@ -571,11 +593,13 @@
 
     const CATEGORIES = {
       income: [
+        { id: 'inc_cash', label: 'Uang Nganggur & Harian' },
         { id: 'inc_gaji', label: 'Gaji Bulanan' },
         { id: 'inc_lembur', label: 'Lembur / Bonus' },
         { id: 'inc_lain', label: 'Pemasukan Lainnya' }
       ],
       expense: [
+        { id: 'exp_cash', label: 'Uang Nganggur & Harian' },
         { id: 'exp_ortu', label: 'Orang Tua' },
         { id: 'exp_tinggal', label: 'Tempat Tinggal' },
         { id: 'exp_hidup', label: 'Biaya Hidup' },
@@ -611,6 +635,7 @@
     function makeDefaultState() {
       return {
         assets: {
+          cash: 0,
           ef: 2535831,
           sp500: 4690176,
           fondasi: 0,
@@ -730,6 +755,7 @@
     }
 
     function getPortfolioTotals() {
+      const cash = Number(state.assets.cash || 0);
       const ef = Number(state.assets.ef || 0);
       const sp500 = Number(state.assets.sp500 || 0);
       const fondasi = Number(state.assets.fondasi || 0);
@@ -737,7 +763,7 @@
       const growth = Number(state.assets.growth || 0);
       const etfNew = fondasi + dividen + growth;
       const investTotal = sp500 + etfNew;
-      const netWorth = ef + investTotal;
+      const netWorth = cash + ef + investTotal;
 
       const target3m = 12000000;
       const target6m = 24000000;
@@ -746,7 +772,7 @@
       const monthlyEfPlan = 1500000;
       const months3m = Math.ceil(Math.max(0, target3m - ef) / monthlyEfPlan);
       const months6m = Math.ceil(efRemain6m / monthlyEfPlan);
-      return { ef, sp500, fondasi, dividen, growth, etfNew, investTotal, netWorth, target3m, target6m, efPct, efRemain6m, months3m, months6m };
+      return { cash, ef, sp500, fondasi, dividen, growth, etfNew, investTotal, netWorth, target3m, target6m, efPct, efRemain6m, months3m, months6m };
     }
 
     function addMonthsLabel(monthsFromNow) {
@@ -758,7 +784,11 @@
 
     function adjustPortfolioFromTx(tx, direction) {
       const delta = Number(tx.amount || 0) * direction;
-      if (tx.type === 'saving') {
+      if (tx.type === 'income' && tx.categoryId === 'inc_cash') {
+        state.assets.cash = Math.max(0, Number(state.assets.cash || 0) + delta);
+      } else if (tx.type === 'expense' && tx.categoryId === 'exp_cash') {
+        state.assets.cash = Math.max(0, Number(state.assets.cash || 0) - delta);
+      } else if (tx.type === 'saving') {
         state.assets.ef = Math.max(0, Number(state.assets.ef || 0) + delta);
       } else if (tx.type === 'invest') {
         const cid = tx.categoryId || '';
@@ -800,7 +830,8 @@
     function renderPortfolioTab() {
       const p = getPortfolioTotals();
       document.getElementById('pfNetWorth').textContent = fmtRp(p.netWorth);
-      document.getElementById('pfNetWorthSub').textContent = `Darurat ${fmtCompactRp(p.ef)} · Investasi ${fmtCompactRp(p.investTotal)}`;
+      document.getElementById('pfNetWorthSub').textContent = `Kas ${fmtCompactRp(p.cash)} · Darurat ${fmtCompactRp(p.ef)} · Investasi ${fmtCompactRp(p.investTotal)}`;
+      document.getElementById('pfCashBadge').textContent = fmtRp(p.cash);
       document.getElementById('pfEfBalance').textContent = fmtRp(p.ef);
       document.getElementById('pfEfPctBadge').textContent = p.efPct.toFixed(1).replace('.', ',') + '%';
       document.getElementById('pfEfBar').style.width = p.efPct + '%';
@@ -814,7 +845,8 @@
         ['assetFondasi', p.fondasi],
         ['assetDividen', p.dividen],
         ['assetGrowth', p.growth],
-        ['assetEf', p.ef]
+        ['assetEf', p.ef],
+        ['assetCash', p.cash]
       ];
       bindings.forEach(([id, val]) => {
         const el = document.getElementById(id);
@@ -829,6 +861,7 @@
       if (!ctx) return;
       const p = getPortfolioTotals();
       const items = [
+        { label: 'Uang Nganggur & Harian', val: p.cash, color: '#0d9488' },
         { label: 'Dana Darurat', val: p.ef, color: '#2563eb' },
         { label: 'XTB S&P 500 (Hold)', val: p.sp500, color: '#64748b' },
         { label: 'ETF Fondasi (ACWI)', val: p.fondasi, color: '#059669' },
@@ -1230,6 +1263,7 @@
 
       // Portfolio manual edits
       [
+        ['assetCash', 'cash'],
         ['assetEf', 'ef'],
         ['assetSp500', 'sp500'],
         ['assetFondasi', 'fondasi'],
