@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="icon" type="image/png" href="icon-192.png" />
-  <title>Anggaran & 3-ETF — Zero-Based Budgeting</title>
+  <title>Anggaran & 3-ETF — Portofolio, Cash Flow, Input & Tracking</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -40,13 +40,6 @@
     input[type="number"] {
       -moz-appearance: textfield;
     }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -60,372 +53,416 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
           <i data-lucide="wallet" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
           <h1 class="text-base font-bold tracking-tight text-slate-900 truncate">Anggaran &amp; 3-ETF</h1>
-          <p class="text-[11px] text-slate-500 truncate">Zero-Based Budgeting · Dana Darurat · XTB</p>
+          <p class="text-[11px] text-slate-500 truncate">Portofolio · Cash Flow · Input · Tracking</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnExport" title="Ekspor backup JSON" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+        <button id="btnExport" type="button" title="Backup data JSON" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Backup</span>
         </button>
-        <label title="Impor backup JSON" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+        <label title="Impor data JSON" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Impor</span>
           <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
         </label>
-        <button id="btnResetOpen" title="Reset ke data awal" class="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+        <button id="btnResetOpen" type="button" title="Reset ke data awal" class="inline-flex items-center justify-center p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <div class="max-w-5xl mx-auto px-4 pb-2.5">
-      <nav class="flex gap-1.5 overflow-x-auto no-scrollbar" aria-label="Navigasi utama">
-        <button data-tab="dashboard" class="nav-tab tab-active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          Ringkasan
+    <!-- 4 Main Tabs -->
+    <div class="max-w-4xl mx-auto px-4 pb-2.5">
+      <nav class="grid grid-cols-4 gap-1.5" aria-label="Navigasi utama">
+        <button type="button" data-tab="portfolio" class="nav-tab tab-active inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-sm font-semibold transition">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>Portofolio</span>
         </button>
-        <button data-tab="budget" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 whitespace-nowrap transition">
-          <i data-lucide="pie-chart" class="w-4 h-4"></i>
-          Budget
-        </button>
-        <button data-tab="transactions" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 whitespace-nowrap transition">
+        <button type="button" data-tab="cashflow" class="nav-tab inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
           <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-          Transaksi
+          <span>Cash Flow</span>
         </button>
-        <button data-tab="assets" class="nav-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 whitespace-nowrap transition">
-          <i data-lucide="trending-up" class="w-4 h-4"></i>
-          Aset &amp; Target
+        <button type="button" data-tab="input" class="nav-tab inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Input</span>
+        </button>
+        <button type="button" data-tab="tracking" class="nav-tab inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2 rounded-xl text-[11px] sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Tracking</span>
         </button>
       </nav>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5">
 
-    <!-- TAB: DASHBOARD -->
-    <section id="tab-dashboard" class="tab-panel space-y-5 animate-fade-in">
-      <!-- KPI Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="card p-4 bg-gradient-to-br from-emerald-600 to-emerald-700 text-white border-0">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-emerald-100">Total Aset Saat Ini</span>
-            <i data-lucide="gem" class="w-4 h-4 text-emerald-200"></i>
+    <!-- ==================== TAB 1: PORTOFOLIO ==================== -->
+    <section id="tab-portfolio" class="tab-panel space-y-4 animate-fade-in">
+      <!-- Total Hero Card -->
+      <div class="card p-5 bg-gradient-to-br from-emerald-600 to-emerald-700 text-white border-0">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-medium text-emerald-100">Total Portofolio Bersih</span>
+            <div id="pfNetWorth" class="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight">Rp 0</div>
+            <p id="pfNetWorthSub" class="text-xs text-emerald-100 mt-1">Dana Darurat + XTB S&amp;P 500 + 3-ETF Baru</p>
           </div>
-          <div id="kpiNetWorth" class="text-xl font-extrabold mt-2 tracking-tight">Rp 0</div>
-          <p id="kpiNetWorthSub" class="text-[11px] text-emerald-100 mt-1">Dana darurat + XTB + 3-ETF</p>
-        </div>
-
-        <div class="card p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Gaji Bulanan</span>
-            <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i>
-          </div>
-          <div id="kpiIncome" class="text-xl font-bold mt-2 text-slate-900">Rp 0</div>
-          <p id="kpiExpenseRatio" class="text-[11px] text-slate-500 mt-1">Pengeluaran tetap 0%</p>
-        </div>
-
-        <div class="card p-4" id="kpiUnallocatedCard">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Belum Teralokasi</span>
-            <i data-lucide="scale" class="w-4 h-4 text-slate-400"></i>
-          </div>
-          <div id="kpiUnallocated" class="text-xl font-bold mt-2 text-slate-900">Rp 0</div>
-          <p id="kpiUnallocatedSub" class="text-[11px] text-emerald-600 mt-1">Zero-Based Budgeting pas!</p>
-        </div>
-
-        <div class="card p-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500">Progres Dana Darurat</span>
-            <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i>
-          </div>
-          <div id="kpiEfPct" class="text-xl font-bold mt-2 text-slate-900">0%</div>
-          <p id="kpiEfEta" class="text-[11px] text-slate-500 mt-1">Estimasi penuh: -</p>
+          <button type="button" id="btnQuickGoInput" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition shrink-0">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Input Nilai
+          </button>
         </div>
       </div>
 
-      <!-- Emergency Fund Highlight -->
+      <!-- Emergency Fund Card -->
       <div class="card p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">Progres Dana Darurat</h2>
-            <p class="text-xs text-slate-500">Target ideal 6 bulan pengeluaran tetap</p>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Dana Darurat</h2>
+              <p class="text-[11px] text-slate-500">Target 6 bulan pengeluaran tetap (Rp 24.000.000)</p>
+            </div>
           </div>
           <div class="text-left sm:text-right">
-            <span id="dashEfCurrent" class="text-sm font-bold text-blue-700">Rp 0</span>
-            <span class="text-xs text-slate-400"> / </span>
-            <span id="dashEfTarget" class="text-xs font-semibold text-slate-600">Rp 0</span>
+            <span id="pfEfBalance" class="text-base font-extrabold text-blue-700">Rp 0</span>
+            <span id="pfEfPctBadge" class="ml-1.5 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">0%</span>
           </div>
         </div>
-        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden">
-          <div id="dashEfBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="pfEfBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3 pt-3 border-t border-slate-100 text-xs">
           <div>
-            <span class="text-slate-500 block">Tonggak 3 Bulan</span>
-            <span id="dashEf3m" class="font-semibold text-slate-800">-</span>
+            <span class="text-slate-500 block">Target 3 Bulan</span>
+            <span id="pfEf3m" class="font-semibold text-slate-800">-</span>
           </div>
           <div>
             <span class="text-slate-500 block">Target 6 Bulan</span>
-            <span id="dashEf6m" class="font-semibold text-slate-800">-</span>
+            <span id="pfEf6m" class="font-semibold text-slate-800">-</span>
           </div>
           <div class="col-span-2 sm:col-span-1">
             <span class="text-slate-500 block">Sisa Kekurangan</span>
-            <span id="dashEfRemain" class="font-semibold text-amber-600">-</span>
+            <span id="pfEfRemain" class="font-semibold text-amber-600">-</span>
           </div>
         </div>
       </div>
 
-      <!-- Charts Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="card p-4 sm:p-5">
-          <h2 class="text-sm font-bold text-slate-900 mb-1">Alokasi Gaji Bulanan</h2>
-          <p class="text-xs text-slate-500 mb-3">Kebutuhan tetap vs dana darurat vs investasi 3-ETF</p>
-          <div class="relative h-64">
-            <canvas id="chartBudget"></canvas>
-          </div>
-        </div>
-
-        <div class="card p-4 sm:p-5">
-          <h2 class="text-sm font-bold text-slate-900 mb-1">Komposisi Aset Saat Ini</h2>
-          <p class="text-xs text-slate-500 mb-3">Gabungan Dana Darurat, XTB S&amp;P 500, dan 3-ETF Baru</p>
-          <div class="relative h-64">
-            <canvas id="chartAssets"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Action Strip -->
-      <div class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 class="text-sm font-semibold text-slate-900">Catat arus kas atau top-up bulan ini</h3>
-          <p class="text-xs text-slate-500">Setiap transaksi setor dana darurat atau beli 3-ETF otomatis memperbarui saldo aset kamu.</p>
-        </div>
-        <button id="btnGoTransactions" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition shrink-0">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          Tambah Transaksi
-        </button>
-      </div>
-    </section>
-
-    <!-- TAB: BUDGET -->
-    <section id="tab-budget" class="tab-panel hidden space-y-4 animate-fade-in">
-      <!-- Income Control Card -->
-      <div class="card p-4 sm:p-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div class="flex-1">
-            <label for="inputIncome" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Target Gaji / Pemasukan Bulanan</label>
-            <div class="relative max-w-xs">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
-              <input id="inputIncome" type="number" min="0" step="50000" class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-          </div>
-          <div id="zbbBanner" class="px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5">
-            <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0"></i>
-            <span id="zbbBannerText">Semua rupiah sudah diberi tujuan!</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Budget Category Groups -->
-      <div id="budgetGroups" class="space-y-4"></div>
-
-      <!-- Add New Budget Category -->
-      <div class="card p-4 sm:p-5">
-        <h3 class="text-sm font-bold text-slate-900 mb-3">Tambah Pos Budget Baru</h3>
-        <form id="formAddBudget" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-          <div class="sm:col-span-5">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Nama Pos</label>
-            <input id="newBudgetName" type="text" required placeholder="Misal: Internet / Hiburan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Kelompok</label>
-            <select id="newBudgetGroup" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="need">Kebutuhan Tetap</option>
-              <option value="saving">Dana Darurat / Tabungan</option>
-              <option value="invest">Investasi 3-ETF</option>
-            </select>
-          </div>
-          <div class="sm:col-span-2">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Target (Rp)</label>
-            <input id="newBudgetAmount" type="number" min="0" step="10000" required placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="sm:col-span-2">
-            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              Tambah
-            </button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- TAB: TRANSACTIONS -->
-    <section id="tab-transactions" class="tab-panel hidden space-y-4 animate-fade-in">
-      <!-- Add Transaction Form -->
-      <div class="card p-4 sm:p-5">
-        <h2 class="text-sm font-bold text-slate-900 mb-3">Catat Transaksi Baru</h2>
-        <form id="formAddTx" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Tanggal</label>
-            <input id="txDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Jenis</label>
-            <select id="txType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="expense">Pengeluaran</option>
-              <option value="saving">Setor Dana Darurat</option>
-              <option value="invest">Beli 3-ETF Baru</option>
-              <option value="income">Pemasukan / Gaji</option>
-            </select>
-          </div>
-          <div class="sm:col-span-3" id="txCategoryWrap">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Pos Budget / Aset</label>
-            <select id="txCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
-          </div>
-          <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Nominal (Rp)</label>
-            <input id="txAmount" type="number" min="1" step="1000" required placeholder="Contoh: 500000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="sm:col-span-9">
-            <label class="block text-[11px] font-medium text-slate-500 mb-1">Catatan (opsional)</label>
-            <input id="txNote" type="text" placeholder="Misal: Transfer gajian Desember / Top-up VWRA di XTB" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-          <div class="sm:col-span-3 flex items-end">
-            <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
-              <i data-lucide="save" class="w-4 h-4"></i>
-              Simpan
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Filter & List -->
-      <div class="card p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
-          <h3 class="text-sm font-bold text-slate-900">Riwayat Transaksi</h3>
-          <div class="flex gap-2">
-            <select id="filterTxType" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50">
-              <option value="all">Semua Jenis</option>
-              <option value="expense">Pengeluaran</option>
-              <option value="saving">Dana Darurat</option>
-              <option value="invest">3-ETF</option>
-              <option value="income">Pemasukan</option>
-            </select>
-            <input id="filterTxSearch" type="text" placeholder="Cari catatan..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs w-36 sm:w-44" />
-          </div>
-        </div>
-        <div id="txList" class="divide-y divide-slate-100"></div>
-      </div>
-    </section>
-
-    <!-- TAB: ASSETS & GOALS -->
-    <section id="tab-assets" class="tab-panel hidden space-y-5 animate-fade-in">
-      <!-- Editable Asset Balances -->
-      <div class="card p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
+      <!-- Instruments List -->
+      <div class="card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Saldo Aset &amp; Portofolio</h2>
-            <p class="text-xs text-slate-500">Ubah nominal secara langsung untuk menyesuaikan nilai pasar terbaru.</p>
+            <h2 class="text-sm font-bold text-slate-900">Instrumen Investasi</h2>
+            <p class="text-[11px] text-slate-500">Nilai otomatis bertambah dari tab <strong>Input</strong>, atau bisa dikoreksi manual sesuai harga pasar.</p>
           </div>
-          <span id="assetsTotalBadge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Total: Rp 0</span>
+          <span id="pfInvestTotal" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">Rp 0</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          <!-- Emergency Fund -->
-          <div class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i>
-                <span class="text-sm font-bold text-slate-900">Dana Darurat</span>
-              </div>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-700">Likuid / Aman</span>
-            </div>
-            <div class="relative">
-              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
-              <input id="assetEf" type="number" min="0" step="10000" class="w-full pl-9 pr-3 py-2 rounded-lg border border-blue-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1.5">Otomatis bertambah saat kamu mencatat transaksi <em>Setor Dana Darurat</em>.</p>
-          </div>
-
-          <!-- XTB Legacy S&P 500 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Legacy Hold -->
           <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <i data-lucide="lock" class="w-4 h-4 text-slate-600"></i>
-                <span class="text-sm font-bold text-slate-900">XTB — SPDR S&amp;P 500</span>
-              </div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-800">XTB — SPDR S&amp;P 500</span>
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Hold</span>
             </div>
             <div class="relative">
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
               <input id="assetSp500" type="number" min="0" step="10000" class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500" />
             </div>
-            <p class="text-[11px] text-slate-500 mt-1.5">Posisi lama dibiarkan (tidak dikorek-korek). Sesuai tangkapan layar XTB terakhir.</p>
+          </div>
+
+          <!-- ACWI -->
+          <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/30">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-emerald-900">ETF Fondasi (ACWI)</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">3-ETF</span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+              <input id="assetFondasi" type="number" min="0" step="10000" class="w-full pl-9 pr-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- SCHD -->
+          <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/30">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-amber-900">ETF Dividen (SCHD)</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700">3-ETF</span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+              <input id="assetDividen" type="number" min="0" step="10000" class="w-full pl-9 pr-3 py-2 rounded-lg border border-amber-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          <!-- QQQM -->
+          <div class="p-3.5 rounded-xl border border-violet-200 bg-violet-50/30">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-violet-900">ETF Growth (QQQM)</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-violet-100 text-violet-700">3-ETF</span>
+            </div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+              <input id="assetGrowth" type="number" min="0" step="10000" class="w-full pl-9 pr-3 py-2 rounded-lg border border-violet-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
           </div>
         </div>
 
-        <!-- 3-ETF New Portfolio -->
-        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mt-5 mb-2.5">Portofolio 3-ETF Baru (Investment Plans)</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/30">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold text-emerald-800">Fondasi (Global)</span>
-              <span class="text-[10px] font-semibold text-emerald-700">VWRA / IGDA</span>
-            </div>
-            <div class="relative">
-              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
-              <input id="assetFondasi" type="number" min="0" step="10000" class="w-full pl-8 pr-2.5 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/30">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold text-amber-800">Dividen (Stabil)</span>
-              <span class="text-[10px] font-semibold text-amber-700">SCHD</span>
-            </div>
-            <div class="relative">
-              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
-              <input id="assetDividen" type="number" min="0" step="10000" class="w-full pl-8 pr-2.5 py-2 rounded-lg border border-amber-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-xl border border-violet-200 bg-violet-50/30">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-bold text-violet-800">Growth (Teknologi)</span>
-              <span class="text-[10px] font-semibold text-violet-700">QQQM / SPTE</span>
-            </div>
-            <div class="relative">
-              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
-              <input id="assetGrowth" type="number" min="0" step="10000" class="w-full pl-8 pr-2.5 py-2 rounded-lg border border-violet-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500" />
-            </div>
+        <!-- Edit EF Balance manually -->
+        <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label for="assetEf" class="text-xs text-slate-500">Koreksi manual saldo Dana Darurat:</label>
+          <div class="relative w-full sm:w-48">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">Rp</span>
+            <input id="assetEf" type="number" min="0" step="10000" class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-blue-200 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
         </div>
       </div>
 
-      <!-- Projection Simulator -->
+      <!-- Composition Chart -->
+      <div class="card p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-slate-900 mb-1">Komposisi Portofolio</h2>
+        <p class="text-xs text-slate-500 mb-3">Pembagian Dana Darurat, XTB S&amp;P 500, dan 3-ETF Baru</p>
+        <div class="relative h-64">
+          <canvas id="chartPortfolio"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CASH FLOW (Per Bulan, mulai Rp 0) ==================== -->
+    <section id="tab-cashflow" class="tab-panel hidden space-y-4 animate-fade-in">
+      <!-- Month Switcher -->
+      <div class="card p-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button id="btnPrevMonth" type="button" title="Bulan sebelumnya" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="cfMonthLabel" class="text-sm font-bold text-slate-900 min-w-[130px] text-center">Desember 2026</span>
+          <button id="btnNextMonth" type="button" title="Bulan berikutnya" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button id="btnTodayMonth" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition">
+          Bulan Ini
+        </button>
+      </div>
+
+      <!-- Monthly Summary KPIs (starts at Rp 0 every new month) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card p-3.5">
+          <span class="text-[11px] font-medium text-emerald-700 block">Uang Masuk</span>
+          <div id="cfIncome" class="text-lg font-extrabold text-emerald-700 mt-1">Rp 0</div>
+        </div>
+        <div class="card p-3.5">
+          <span class="text-[11px] font-medium text-rose-600 block">Pengeluaran Bulanan</span>
+          <div id="cfExpense" class="text-lg font-extrabold text-rose-600 mt-1">Rp 0</div>
+        </div>
+        <div class="card p-3.5">
+          <span class="text-[11px] font-medium text-blue-700 block">Ke Dana Darurat</span>
+          <div id="cfSaving" class="text-lg font-extrabold text-blue-700 mt-1">Rp 0</div>
+        </div>
+        <div class="card p-3.5">
+          <span class="text-[11px] font-medium text-violet-700 block">Ke Investasi 3-ETF</span>
+          <div id="cfInvest" class="text-lg font-extrabold text-violet-700 mt-1">Rp 0</div>
+        </div>
+      </div>
+
+      <!-- Net Cash Flow Banner -->
+      <div id="cfNetBanner" class="card p-4 flex items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-medium text-slate-500 block">Sisa Kas Bulan <span id="cfNetMonthName">Desember 2026</span></span>
+          <div id="cfNetValue" class="text-xl font-extrabold text-slate-900 mt-0.5">Rp 0</div>
+        </div>
+        <span id="cfNetSub" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">Belum ada arus kas</span>
+      </div>
+
+      <!-- Chart + Category Breakdown -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card p-4 sm:p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-1">Uang ke Mana Saja?</h2>
+          <p class="text-xs text-slate-500 mb-3">Arus kas keluar bulan <span id="cfChartMonth">Desember 2026</span></p>
+          <div class="relative h-56">
+            <canvas id="chartCashflow"></canvas>
+          </div>
+          <p id="cfChartEmpty" class="hidden text-center text-xs text-slate-400 mt-2">Belum ada pengeluaran/alokasi tercatat di bulan ini (mulai dari Rp 0).</p>
+        </div>
+
+        <div class="card p-4 sm:p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-3">Rincian Kategori Bulan Ini</h2>
+          <div id="cfCategoryBreakdown" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Transaction History for Selected Month -->
+      <div class="card p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-slate-900">Riwayat Arus Kas (<span id="cfListMonth">Desember 2026</span>)</h2>
+          <select id="filterCfType" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50">
+            <option value="all">Semua Kategori</option>
+            <option value="income">Uang Masuk</option>
+            <option value="expense">Pengeluaran Bulanan</option>
+            <option value="saving">Dana Darurat</option>
+            <option value="invest">Investasi 3-ETF</option>
+          </select>
+        </div>
+        <div id="cfTxList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: INPUT (Selalu Kembali ke 0) ==================== -->
+    <section id="tab-input" class="tab-panel hidden space-y-4 animate-fade-in">
+      <div class="card p-5 max-w-xl mx-auto">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-900">Input Nilai Arus Kas</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Setelah dikonfirmasi, nilai otomatis masuk ke <strong>Cash Flow</strong> bulan terkait dan menambah saldo di <strong>Portofolio</strong>. Form akan langsung kembali ke <strong>Rp 0</strong>.</p>
+        </div>
+
+        <form id="formInputValue" class="space-y-4">
+          <!-- Type Selector Pills -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">1. Pilih Jenis Transaksi</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-input-type="income" class="input-type-btn px-3 py-2.5 rounded-xl border text-xs font-bold transition">
+                + Uang Masuk
+              </button>
+              <button type="button" data-input-type="expense" class="input-type-btn px-3 py-2.5 rounded-xl border text-xs font-bold transition">
+                − Pengeluaran Bulanan
+              </button>
+              <button type="button" data-input-type="saving" class="input-type-btn px-3 py-2.5 rounded-xl border text-xs font-bold transition">
+                → Dana Darurat
+              </button>
+              <button type="button" data-input-type="invest" class="input-type-btn px-3 py-2.5 rounded-xl border text-xs font-bold transition">
+                ↗ Investasi 3-ETF
+              </button>
+            </div>
+          </div>
+
+          <!-- Category / Instrument -->
+          <div>
+            <label for="inCategory" class="block text-xs font-semibold text-slate-600 mb-1">2. Pilih Pos / Instrumen</label>
+            <select id="inCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+
+          <!-- Date -->
+          <div>
+            <label for="inDate" class="block text-xs font-semibold text-slate-600 mb-1">3. Tanggal Transaksi</label>
+            <input id="inDate" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <!-- Amount -->
+          <div>
+            <label for="inAmount" class="block text-xs font-semibold text-slate-600 mb-1">4. Nominal (Rp)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-slate-400">Rp</span>
+              <input id="inAmount" type="number" min="0" step="1000" value="0" required class="w-full pl-11 pr-3 py-3 rounded-xl border-2 border-slate-300 text-xl font-extrabold text-slate-900 focus:outline-none focus:border-emerald-600" />
+            </div>
+            <!-- Quick Add Chips -->
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-quick-add="100000" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+100 rb</button>
+              <button type="button" data-quick-add="500000" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+500 rb</button>
+              <button type="button" data-quick-add="1000000" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+1 jt</button>
+              <button type="button" data-quick-add="1500000" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition">+1,5 jt</button>
+              <button type="button" id="btnClearAmount" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-semibold text-rose-600 transition">Reset 0</button>
+            </div>
+          </div>
+
+          <!-- Note -->
+          <div>
+            <label for="inNote" class="block text-xs font-semibold text-slate-600 mb-1">5. Catatan (opsional)</label>
+            <input id="inNote" type="text" placeholder="Contoh: Gaji Desember / Top-up ACWI di XTB" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            Lanjut Konfirmasi
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TRACKING (Keseluruhan Semua Bulan) ==================== -->
+    <section id="tab-tracking" class="tab-panel hidden space-y-4 animate-fade-in">
+      <!-- All-time KPI Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card p-4">
+          <span class="text-[11px] font-medium text-slate-500 block">Total Uang Masuk</span>
+          <div id="trAllIn" class="text-lg font-extrabold text-emerald-700 mt-1">Rp 0</div>
+          <p id="trMonthsCount" class="text-[11px] text-slate-400 mt-0.5">0 bulan tercatat</p>
+        </div>
+        <div class="card p-4">
+          <span class="text-[11px] font-medium text-slate-500 block">Total Pengeluaran</span>
+          <div id="trAllExp" class="text-lg font-extrabold text-rose-600 mt-1">Rp 0</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">Semua bulan</p>
+        </div>
+        <div class="card p-4">
+          <span class="text-[11px] font-medium text-slate-500 block">Total Setor Darurat</span>
+          <div id="trAllSave" class="text-lg font-extrabold text-blue-700 mt-1">Rp 0</div>
+          <p id="trEfNow" class="text-[11px] text-slate-400 mt-0.5">Saldo: Rp 0</p>
+        </div>
+        <div class="card p-4">
+          <span class="text-[11px] font-medium text-slate-500 block">Total Beli 3-ETF</span>
+          <div id="trAllInv" class="text-lg font-extrabold text-violet-700 mt-1">Rp 0</div>
+          <p id="trNetNow" class="text-[11px] text-slate-400 mt-0.5">Aset: Rp 0</p>
+        </div>
+      </div>
+
+      <!-- Monthly Comparison Bar Chart -->
+      <div class="card p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-slate-900 mb-1">Grafik Tracking Antar Bulan</h2>
+        <p class="text-xs text-slate-500 mb-3">Membandingkan Uang Masuk, Pengeluaran, Dana Darurat, dan Investasi 3-ETF tiap bulan.</p>
+        <div class="relative h-64">
+          <canvas id="chartTracking"></canvas>
+        </div>
+      </div>
+
+      <!-- Month-by-Month Table -->
+      <div class="card p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Rekap Per Bulan</h2>
+            <p class="text-xs text-slate-500">Ketuk baris bulan untuk melihat detail di tab Cash Flow.</p>
+          </div>
+          <span id="trTxCount" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">0 transaksi</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-3 font-semibold">Bulan</th>
+                <th class="py-2 px-2 font-semibold text-right">Masuk</th>
+                <th class="py-2 px-2 font-semibold text-right">Pengeluaran</th>
+                <th class="py-2 px-2 font-semibold text-right">Dana Darurat</th>
+                <th class="py-2 px-2 font-semibold text-right">3-ETF</th>
+                <th class="py-2 pl-2 font-semibold text-right">Sisa Kas</th>
+              </tr>
+            </thead>
+            <tbody id="trTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Long-term Investment Projection -->
       <div class="card p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Simulasi Pertumbuhan Investasi (3-ETF + XTB)</h2>
-            <p class="text-xs text-slate-500">Otomatis menggabungkan fase setoran awal &amp; fase naik setelah dana darurat 6 bulan penuh.</p>
+            <h2 class="text-sm font-bold text-slate-900">Simulasi Pertumbuhan Investasi</h2>
+            <p class="text-xs text-slate-500">Mulai dari total investasi saat ini (SPDR S&amp;P 500 + 3-ETF).</p>
           </div>
           <div class="text-left sm:text-right">
             <span class="text-[11px] text-slate-500 block">Estimasi Akhir</span>
             <span id="simFinalValue" class="text-base font-extrabold text-emerald-700">Rp 0</span>
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
           <div>
             <div class="flex justify-between text-xs mb-1">
@@ -436,7 +473,7 @@
           </div>
           <div>
             <div class="flex justify-between text-xs mb-1">
-              <span class="font-medium text-slate-600">Asumsi Return / Tahun</span>
+              <span class="font-medium text-slate-600">Asumsi Return / Thn</span>
               <span id="simRateLabel" class="font-bold text-slate-900">10%</span>
             </div>
             <input id="simRate" type="range" min="4" max="16" step="0.5" value="10" class="w-full accent-emerald-600" />
@@ -444,11 +481,10 @@
           <div class="flex items-center">
             <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
               <input id="simAutoStepUp" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600" />
-              <span>Naikkan setoran setelah dana darurat penuh</span>
+              <span>Naikkan ke Rp 3 jt/bln setelah dana darurat penuh</span>
             </label>
           </div>
         </div>
-
         <div class="relative h-64">
           <canvas id="chartProjection"></canvas>
         </div>
@@ -458,11 +494,54 @@
 
   </main>
 
-  <footer class="max-w-5xl w-full mx-auto px-4 py-4 text-center text-[11px] text-slate-400">
-    Data tersimpan otomatis di browser perangkat ini (tanpa server &amp; tanpa biaya langganan). Gunakan tombol <strong>Backup</strong> di kanan atas untuk menyimpan cadangan JSON.
+  <footer class="max-w-4xl w-full mx-auto px-4 py-4 text-center text-[11px] text-slate-400">
+    Data tersimpan lokal di perangkat (gratis &amp; tanpa server). Gunakan tombol <strong>Backup</strong> di atas untuk menyimpan cadangan JSON.
   </footer>
 
-  <!-- In-page Reset Confirmation Modal -->
+  <!-- Confirmation Modal for Tab Input -->
+  <div id="confirmTxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+          <i data-lucide="check-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-sm font-bold text-slate-900">Konfirmasi Input Nilai</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Periksa kembali sebelum disimpan. Setelah dikonfirmasi, nominal input akan kembali ke <strong>Rp 0</strong>.</p>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Jenis</span>
+          <span id="confirmTypeLabel" class="font-bold text-slate-900">-</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Pos / Instrumen</span>
+          <span id="confirmCatLabel" class="font-bold text-slate-900">-</span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Tanggal</span>
+          <span id="confirmDateLabel" class="font-semibold text-slate-700">-</span>
+        </div>
+        <div class="flex justify-between gap-2 pt-2 border-t border-slate-200">
+          <span class="text-slate-500 font-medium">Nominal</span>
+          <span id="confirmAmountLabel" class="text-base font-extrabold text-emerald-700">Rp 0</span>
+        </div>
+        <div id="confirmNoteRow" class="flex justify-between gap-2 hidden">
+          <span class="text-slate-500">Catatan</span>
+          <span id="confirmNoteLabel" class="font-medium text-slate-700 text-right truncate max-w-[180px]">-</span>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Ubah</button>
+        <button id="btnConfirmSave" type="button" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition">Konfirmasi &amp; Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Modal -->
   <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
       <div class="flex items-start gap-3">
@@ -471,12 +550,12 @@
         </div>
         <div>
           <h3 class="text-sm font-bold text-slate-900">Reset ke data awal?</h3>
-          <p class="text-xs text-slate-500 mt-1">Semua transaksi baru dan perubahan angka akan dikembalikan ke angka awal (gaji Rp 7 juta, dana darurat Rp 2.535.831, XTB Rp 4.690.176).</p>
+          <p class="text-xs text-slate-500 mt-1">Semua transaksi akan dihapus dan saldo dikembalikan ke posisi awal (Dana Darurat Rp 2.535.831, XTB S&amp;P 500 Rp 4.690.176, 3-ETF Rp 0).</p>
         </div>
       </div>
       <div class="flex justify-end gap-2">
-        <button id="btnResetCancel" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
-        <button id="btnResetConfirm" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Reset</button>
+        <button id="btnResetCancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+        <button id="btnResetConfirm" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">Ya, Reset</button>
       </div>
     </div>
   </div>
@@ -485,64 +564,115 @@
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'anggaran_3etf_v1';
+    const STORAGE_KEY_V2 = 'anggaran_3etf_v2';
+    const STORAGE_KEY_V1 = 'anggaran_3etf_v1';
+    const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
-    const DEFAULT_STATE = {
-      income: 7000000,
-      budgets: [
-        { id: 'b_ortu', name: 'Orang Tua', group: 'need', amount: 1500000 },
-        { id: 'b_tinggal', name: 'Tempat Tinggal', group: 'need', amount: 1000000 },
-        { id: 'b_hidup', name: 'Biaya Hidup', group: 'need', amount: 1500000 },
-        { id: 'b_ef', name: 'Dana Darurat', group: 'saving', amount: 1500000 },
-        { id: 'b_fondasi', name: 'ETF Fondasi (VWRA)', group: 'invest', amount: 500000 },
-        { id: 'b_dividen', name: 'ETF Dividen (SCHD)', group: 'invest', amount: 500000 },
-        { id: 'b_growth', name: 'ETF Growth (QQQM)', group: 'invest', amount: 500000 }
+    const CATEGORIES = {
+      income: [
+        { id: 'inc_gaji', label: 'Gaji Bulanan' },
+        { id: 'inc_lembur', label: 'Lembur / Bonus' },
+        { id: 'inc_lain', label: 'Pemasukan Lainnya' }
       ],
-      assets: {
-        ef: 2535831,
-        sp500: 4690176,
-        fondasi: 0,
-        dividen: 0,
-        growth: 0
-      },
-      transactions: [],
-      sim: {
-        years: 15,
-        rate: 10,
-        autoStepUp: true
-      }
+      expense: [
+        { id: 'exp_ortu', label: 'Orang Tua' },
+        { id: 'exp_tinggal', label: 'Tempat Tinggal' },
+        { id: 'exp_hidup', label: 'Biaya Hidup' },
+        { id: 'exp_lain', label: 'Pengeluaran Lainnya' }
+      ],
+      saving: [
+        { id: 'sav_ef', label: 'Dana Darurat' }
+      ],
+      invest: [
+        { id: 'inv_fondasi', label: 'ETF Fondasi (ACWI)' },
+        { id: 'inv_dividen', label: 'ETF Dividen (SCHD)' },
+        { id: 'inv_growth', label: 'ETF Growth (QQQM)' }
+      ]
     };
 
-    let state = loadState();
-    let charts = { budget: null, assets: null, projection: null };
-    let toastTimer = null;
+    const TYPE_META = {
+      income: { label: 'Uang Masuk', badgeCls: 'bg-emerald-50 text-emerald-700', sign: '+', amtCls: 'text-emerald-700', activeBtn: 'border-emerald-600 bg-emerald-50 text-emerald-800' },
+      expense: { label: 'Pengeluaran Bulanan', badgeCls: 'bg-rose-50 text-rose-700', sign: '−', amtCls: 'text-rose-600', activeBtn: 'border-rose-500 bg-rose-50 text-rose-800' },
+      saving: { label: 'Dana Darurat', badgeCls: 'bg-blue-50 text-blue-700', sign: '→', amtCls: 'text-blue-700', activeBtn: 'border-blue-600 bg-blue-50 text-blue-800' },
+      invest: { label: 'Investasi 3-ETF', badgeCls: 'bg-violet-50 text-violet-700', sign: '↗', amtCls: 'text-violet-700', activeBtn: 'border-violet-600 bg-violet-50 text-violet-800' }
+    };
 
-    function clone(obj) {
-      return JSON.parse(JSON.stringify(obj));
+    function getCurrentMonthKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getTodayDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function makeDefaultState() {
+      return {
+        assets: {
+          ef: 2535831,
+          sp500: 4690176,
+          fondasi: 0,
+          dividen: 0,
+          growth: 0
+        },
+        transactions: [],
+        sim: {
+          years: 15,
+          rate: 10,
+          autoStepUp: true
+        }
+      };
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.income === 'number' && Array.isArray(parsed.budgets) && parsed.assets) {
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        if (rawV2) {
+          const p = JSON.parse(rawV2);
+          if (p && p.assets) {
+            const base = makeDefaultState();
             return {
-              ...clone(DEFAULT_STATE),
-              ...parsed,
-              assets: { ...clone(DEFAULT_STATE.assets), ...parsed.assets },
-              sim: { ...clone(DEFAULT_STATE.sim), ...(parsed.sim || {}) },
-              transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
+              ...base,
+              ...p,
+              assets: { ...base.assets, ...p.assets },
+              sim: { ...base.sim, ...(p.sim || {}) },
+              transactions: Array.isArray(p.transactions) ? p.transactions : []
+            };
+          }
+        }
+        // Soft migration from v1
+        const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+        if (rawV1) {
+          const p = JSON.parse(rawV1);
+          if (p && p.assets) {
+            const base = makeDefaultState();
+            return {
+              assets: { ...base.assets, ...p.assets },
+              transactions: Array.isArray(p.transactions) ? p.transactions.map(t => ({
+                ...t,
+                categoryLabel: t.categoryLabel || ''
+              })) : [],
+              sim: { ...base.sim, ...(p.sim || {}) }
             };
           }
         }
       } catch (e) {}
-      return clone(DEFAULT_STATE);
+      return makeDefaultState();
     }
+
+    let state = loadState();
+    let activeTab = 'portfolio';
+    let activeMonth = getCurrentMonthKey();
+    let inputType = 'invest';
+    let pendingTx = null;
+    let charts = { portfolio: null, cashflow: null, tracking: null, projection: null };
+    let toastTimer = null;
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
       } catch (e) {}
     }
 
@@ -560,6 +690,26 @@
       return 'Rp ' + Math.round(n);
     }
 
+    function fmtMonthLong(mk) {
+      const [y, m] = mk.split('-').map(Number);
+      return `${MONTH_NAMES[(m || 1) - 1]} ${y}`;
+    }
+
+    function fmtMonthShort(mk) {
+      const [y, m] = mk.split('-').map(Number);
+      return `${MONTH_SHORT[(m || 1) - 1]} ${y}`;
+    }
+
+    function shiftMonth(mk, delta) {
+      const [y, m] = mk.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -568,48 +718,64 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function getTotals() {
-      const needTotal = state.budgets.filter(b => b.group === 'need').reduce((s, b) => s + Number(b.amount || 0), 0);
-      const savingTotal = state.budgets.filter(b => b.group === 'saving').reduce((s, b) => s + Number(b.amount || 0), 0);
-      const investTotal = state.budgets.filter(b => b.group === 'invest').reduce((s, b) => s + Number(b.amount || 0), 0);
-      const allocated = needTotal + savingTotal + investTotal;
-      const unallocated = state.income - allocated;
+    function getCategoryLabel(type, categoryId, fallbackLabel) {
+      const list = CATEGORIES[type] || [];
+      const found = list.find(c => c.id === categoryId);
+      if (found) return found.label;
+      return fallbackLabel || (TYPE_META[type] ? TYPE_META[type].label : 'Lainnya');
+    }
 
-      const etfNewTotal = Number(state.assets.fondasi || 0) + Number(state.assets.dividen || 0) + Number(state.assets.growth || 0);
-      const netWorth = Number(state.assets.ef || 0) + Number(state.assets.sp500 || 0) + etfNewTotal;
+    function getMonthTx(mk) {
+      return state.transactions.filter(t => (t.date || '').slice(0, 7) === mk);
+    }
 
-      const target3m = needTotal * 3;
-      const target6m = needTotal * 6;
-      const efRemain3m = Math.max(0, target3m - state.assets.ef);
-      const efRemain6m = Math.max(0, target6m - state.assets.ef);
-      const months3m = savingTotal > 0 ? Math.ceil(efRemain3m / savingTotal) : (efRemain3m === 0 ? 0 : null);
-      const months6m = savingTotal > 0 ? Math.ceil(efRemain6m / savingTotal) : (efRemain6m === 0 ? 0 : null);
-      const efPct = target6m > 0 ? Math.min(100, (state.assets.ef / target6m) * 100) : 0;
+    function getPortfolioTotals() {
+      const ef = Number(state.assets.ef || 0);
+      const sp500 = Number(state.assets.sp500 || 0);
+      const fondasi = Number(state.assets.fondasi || 0);
+      const dividen = Number(state.assets.dividen || 0);
+      const growth = Number(state.assets.growth || 0);
+      const etfNew = fondasi + dividen + growth;
+      const investTotal = sp500 + etfNew;
+      const netWorth = ef + investTotal;
 
-      return {
-        needTotal, savingTotal, investTotal, allocated, unallocated,
-        etfNewTotal, netWorth, target3m, target6m, efRemain3m, efRemain6m,
-        months3m, months6m, efPct
-      };
+      const target3m = 12000000;
+      const target6m = 24000000;
+      const efPct = Math.min(100, (ef / target6m) * 100);
+      const efRemain6m = Math.max(0, target6m - ef);
+      const monthlyEfPlan = 1500000;
+      const months3m = Math.ceil(Math.max(0, target3m - ef) / monthlyEfPlan);
+      const months6m = Math.ceil(efRemain6m / monthlyEfPlan);
+      return { ef, sp500, fondasi, dividen, growth, etfNew, investTotal, netWorth, target3m, target6m, efPct, efRemain6m, months3m, months6m };
     }
 
     function addMonthsLabel(monthsFromNow) {
-      if (monthsFromNow === null) return 'Set setoran dana darurat';
-      if (monthsFromNow === 0) return 'Tercapai!';
-      const d = new Date(2026, 11, 1); // Dec 2026 anchor
+      if (monthsFromNow <= 0) return 'Tercapai!';
+      const d = new Date();
       d.setMonth(d.getMonth() + monthsFromNow);
-      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      return `${monthsFromNow} bln (${names[d.getMonth()]} ${d.getFullYear()})`;
+      return `${monthsFromNow} bln (${MONTH_SHORT[d.getMonth()]} ${d.getFullYear()})`;
     }
 
-    function getRealizedByBudgetId(id) {
-      return state.transactions
-        .filter(t => t.categoryId === id && (t.type === 'expense' || t.type === 'saving' || t.type === 'invest'))
-        .reduce((s, t) => s + Number(t.amount || 0), 0);
+    function adjustPortfolioFromTx(tx, direction) {
+      const delta = Number(tx.amount || 0) * direction;
+      if (tx.type === 'saving') {
+        state.assets.ef = Math.max(0, Number(state.assets.ef || 0) + delta);
+      } else if (tx.type === 'invest') {
+        const cid = tx.categoryId || '';
+        const lbl = (tx.categoryLabel || '').toLowerCase();
+        if (cid === 'inv_dividen' || lbl.includes('dividen') || lbl.includes('schd')) {
+          state.assets.dividen = Math.max(0, Number(state.assets.dividen || 0) + delta);
+        } else if (cid === 'inv_growth' || lbl.includes('growth') || lbl.includes('qqq')) {
+          state.assets.growth = Math.max(0, Number(state.assets.growth || 0) + delta);
+        } else {
+          state.assets.fondasi = Math.max(0, Number(state.assets.fondasi || 0) + delta);
+        }
+      }
     }
 
-    // Tab Navigation
+    // Tabs
     function switchTab(tabId) {
+      activeTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const panel = document.getElementById('tab-' + tabId);
       if (panel) panel.classList.remove('hidden');
@@ -624,302 +790,136 @@
         }
       });
 
-      if (tabId === 'dashboard') {
-        renderDashboardCharts();
-      } else if (tabId === 'assets') {
-        renderProjectionChart();
-      }
+      if (tabId === 'portfolio') renderPortfolioChart();
+      if (tabId === 'cashflow') renderCashflowTab();
+      if (tabId === 'tracking') renderTrackingTab();
       if (window.lucide) lucide.createIcons();
     }
 
-    // Render Everything
-    function renderAll() {
-      const t = getTotals();
+    // Render Tab 1: Portfolio
+    function renderPortfolioTab() {
+      const p = getPortfolioTotals();
+      document.getElementById('pfNetWorth').textContent = fmtRp(p.netWorth);
+      document.getElementById('pfNetWorthSub').textContent = `Darurat ${fmtCompactRp(p.ef)} · Investasi ${fmtCompactRp(p.investTotal)}`;
+      document.getElementById('pfEfBalance').textContent = fmtRp(p.ef);
+      document.getElementById('pfEfPctBadge').textContent = p.efPct.toFixed(1).replace('.', ',') + '%';
+      document.getElementById('pfEfBar').style.width = p.efPct + '%';
+      document.getElementById('pfEf3m').textContent = `${fmtCompactRp(p.target3m)} · ${addMonthsLabel(p.months3m)}`;
+      document.getElementById('pfEf6m').textContent = `${fmtCompactRp(p.target6m)} · ${addMonthsLabel(p.months6m)}`;
+      document.getElementById('pfEfRemain').textContent = p.efRemain6m === 0 ? 'Tercapai!' : fmtRp(p.efRemain6m);
+      document.getElementById('pfInvestTotal').textContent = fmtRp(p.investTotal);
 
-      // Dashboard KPIs
-      document.getElementById('kpiNetWorth').textContent = fmtRp(t.netWorth);
-      document.getElementById('kpiNetWorthSub').textContent = `Darurat ${fmtCompactRp(state.assets.ef)} · XTB ${fmtCompactRp(state.assets.sp500 + t.etfNewTotal)}`;
-      document.getElementById('kpiIncome').textContent = fmtRp(state.income);
-      const expRatio = state.income > 0 ? Math.round((t.needTotal / state.income) * 100) : 0;
-      document.getElementById('kpiExpenseRatio').textContent = `Kebutuhan tetap ${expRatio}% (${fmtCompactRp(t.needTotal)})`;
-
-      const unallocEl = document.getElementById('kpiUnallocated');
-      const unallocSub = document.getElementById('kpiUnallocatedSub');
-      unallocEl.textContent = fmtRp(t.unallocated);
-      if (t.unallocated === 0) {
-        unallocEl.className = 'text-xl font-bold mt-2 text-emerald-700';
-        unallocSub.textContent = 'Zero-Based pas 100%!';
-        unallocSub.className = 'text-[11px] text-emerald-600 mt-1';
-      } else if (t.unallocated > 0) {
-        unallocEl.className = 'text-xl font-bold mt-2 text-amber-600';
-        unallocSub.textContent = 'Masih ada sisa untuk dialokasikan';
-        unallocSub.className = 'text-[11px] text-amber-600 mt-1';
-      } else {
-        unallocEl.className = 'text-xl font-bold mt-2 text-rose-600';
-        unallocSub.textContent = 'Melebihi pemasukan bulanan';
-        unallocSub.className = 'text-[11px] text-rose-600 mt-1';
-      }
-
-      document.getElementById('kpiEfPct').textContent = t.efPct.toFixed(1).replace('.', ',') + '%';
-      document.getElementById('kpiEfEta').textContent = t.months6m === 0 ? 'Target 6 bln tercapai!' : `6 bln: ${addMonthsLabel(t.months6m)}`;
-
-      // Emergency Fund Card
-      document.getElementById('dashEfCurrent').textContent = fmtRp(state.assets.ef);
-      document.getElementById('dashEfTarget').textContent = fmtRp(t.target6m);
-      document.getElementById('dashEfBar').style.width = t.efPct + '%';
-      document.getElementById('dashEf3m').textContent = `${fmtCompactRp(t.target3m)} · ${addMonthsLabel(t.months3m)}`;
-      document.getElementById('dashEf6m').textContent = `${fmtCompactRp(t.target6m)} · ${addMonthsLabel(t.months6m)}`;
-      document.getElementById('dashEfRemain').textContent = t.efRemain6m === 0 ? 'Rp 0 (Lunas!)' : fmtRp(t.efRemain6m);
-
-      // Budget tab
-      const incomeInput = document.getElementById('inputIncome');
-      if (document.activeElement !== incomeInput) incomeInput.value = state.income;
-      renderBudgetBanner(t);
-      renderBudgetGroups();
-
-      // Transactions tab
-      populateTxCategories();
-      renderTransactions();
-
-      // Assets tab
-      syncAssetInputs(t);
-
-      // Charts (update visible ones cleanly)
-      renderDashboardCharts();
-      renderProjectionChart();
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderBudgetBanner(t) {
-      const banner = document.getElementById('zbbBanner');
-      const text = document.getElementById('zbbBannerText');
-      if (t.unallocated === 0) {
-        banner.className = 'px-4 py-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs sm:text-sm font-semibold flex items-center gap-2.5';
-        text.textContent = `Rp 0 tersisa — 100% gaji (${fmtRp(state.income)}) sudah punya tujuan.`;
-      } else if (t.unallocated > 0) {
-        banner.className = 'px-4 py-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs sm:text-sm font-semibold flex items-center gap-2.5';
-        text.textContent = `Sisa ${fmtRp(t.unallocated)} belum dialokasikan.`;
-      } else {
-        banner.className = 'px-4 py-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2.5';
-        text.textContent = `Defisit ${fmtRp(Math.abs(t.unallocated))} melebihi pemasukan bulanan!`;
-      }
-    }
-
-    function renderBudgetGroups() {
-      const container = document.getElementById('budgetGroups');
-      const groups = [
-        { key: 'need', label: 'Kebutuhan Tetap', badge: 'bg-slate-100 text-slate-700', bar: 'bg-slate-600' },
-        { key: 'saving', label: 'Dana Darurat / Tabungan', badge: 'bg-blue-100 text-blue-700', bar: 'bg-blue-600' },
-        { key: 'invest', label: 'Investasi 3-ETF Baru', badge: 'bg-emerald-100 text-emerald-700', bar: 'bg-emerald-600' }
+      const bindings = [
+        ['assetSp500', p.sp500],
+        ['assetFondasi', p.fondasi],
+        ['assetDividen', p.dividen],
+        ['assetGrowth', p.growth],
+        ['assetEf', p.ef]
       ];
-
-      container.innerHTML = groups.map(g => {
-        const items = state.budgets.filter(b => b.group === g.key);
-        const subtotal = items.reduce((s, b) => s + Number(b.amount || 0), 0);
-        const rows = items.length ? items.map(item => {
-          const realized = getRealizedByBudgetId(item.id);
-          const pct = item.amount > 0 ? Math.min(100, (realized / item.amount) * 100) : 0;
-          const remain = item.amount - realized;
-          return `
-            <div class="py-3 first:pt-0 last:pb-0 flex flex-col gap-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0 flex-1">
-                  <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</div>
-                  <div class="text-[11px] text-slate-500">Realisasi: <strong class="text-slate-700">${fmtRp(realized)}</strong> · Sisa: <span class="${remain < 0 ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${fmtRp(remain)}</span></div>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <div class="relative w-32">
-                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400">Rp</span>
-                    <input type="number" min="0" step="50000" value="${item.amount}" data-budget-edit="${item.id}" class="w-full pl-8 pr-2 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                  </div>
-                  <button type="button" data-budget-del="${item.id}" title="Hapus pos" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
-                </div>
-              </div>
-              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                <div class="h-full ${remain < 0 ? 'bg-rose-500' : g.bar} rounded-full transition-all" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('') : `<p class="text-xs text-slate-400 italic">Belum ada pos di kelompok ini.</p>`;
-
-        return `
-          <div class="card p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-              <h3 class="text-sm font-bold text-slate-900">${g.label}</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${g.badge}">${fmtRp(subtotal)}</span>
-            </div>
-            <div class="divide-y divide-slate-100">${rows}</div>
-          </div>
-        `;
-      }).join('');
-
-      // Attach listeners
-      container.querySelectorAll('[data-budget-edit]').forEach(inp => {
-        inp.addEventListener('change', () => {
-          const item = state.budgets.find(b => b.id === inp.dataset.budgetEdit);
-          if (item) {
-            item.amount = Math.max(0, Number(inp.value) || 0);
-            saveState();
-            renderAll();
-          }
-        });
-      });
-
-      container.querySelectorAll('[data-budget-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.budgets = state.budgets.filter(b => b.id !== btn.dataset.budgetDel);
-          saveState();
-          renderAll();
-          showToast('Pos budget dihapus');
-        });
-      });
-    }
-
-    function populateTxCategories() {
-      const type = document.getElementById('txType').value;
-      const wrap = document.getElementById('txCategoryWrap');
-      const select = document.getElementById('txCategory');
-
-      if (type === 'income') {
-        wrap.classList.add('opacity-50');
-        select.disabled = true;
-        select.innerHTML = `<option value="">Pemasukan Umum</option>`;
-        return;
-      }
-
-      wrap.classList.remove('opacity-50');
-      select.disabled = false;
-      const groupMap = { expense: 'need', saving: 'saving', invest: 'invest' };
-      const targetGroup = groupMap[type];
-      const matches = state.budgets.filter(b => b.group === targetGroup);
-      const list = matches.length ? matches : state.budgets;
-
-      select.innerHTML = list.map(b => `<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
-    }
-
-    function renderTransactions() {
-      const container = document.getElementById('txList');
-      const filterType = document.getElementById('filterTxType').value;
-      const q = document.getElementById('filterTxSearch').value.trim().toLowerCase();
-
-      const filtered = state.transactions.filter(t => {
-        if (filterType !== 'all' && t.type !== filterType) return false;
-        if (q) {
-          const catName = (state.budgets.find(b => b.id === t.categoryId)?.name || '').toLowerCase();
-          return (t.note || '').toLowerCase().includes(q) || catName.includes(q);
-        }
-        return true;
-      }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
-
-      if (!filtered.length) {
-        container.innerHTML = `
-          <div class="py-8 text-center">
-            <p class="text-sm font-medium text-slate-500">Belum ada transaksi tercatat.</p>
-            <p class="text-xs text-slate-400 mt-1">Gunakan form di atas untuk mencatat pengeluaran, setor dana darurat, atau beli 3-ETF.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const metaMap = {
-        expense: { label: 'Pengeluaran', cls: 'bg-rose-50 text-rose-700', sign: '-', amtCls: 'text-rose-600' },
-        saving: { label: 'Dana Darurat', cls: 'bg-blue-50 text-blue-700', sign: '+', amtCls: 'text-blue-700' },
-        invest: { label: '3-ETF Baru', cls: 'bg-emerald-50 text-emerald-700', sign: '+', amtCls: 'text-emerald-700' },
-        income: { label: 'Pemasukan', cls: 'bg-emerald-50 text-emerald-700', sign: '+', amtCls: 'text-emerald-700' }
-      };
-
-      container.innerHTML = filtered.map(t => {
-        const meta = metaMap[t.type] || metaMap.expense;
-        const catName = t.type === 'income' ? 'Gaji / Pemasukan' : (state.budgets.find(b => b.id === t.categoryId)?.name || 'Lainnya');
-        return `
-          <div class="py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(catName)}</span>
-                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${meta.cls}">${meta.label}</span>
-              </div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(t.date)}${t.note ? ' · ' + escapeHtml(t.note) : ''}</div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-sm font-bold ${meta.amtCls}">${meta.sign}${fmtRp(t.amount)}</span>
-              <button type="button" data-tx-del="${t.id}" title="Hapus transaksi" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('[data-tx-del]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = state.transactions.findIndex(x => x.id === btn.dataset.txDel);
-          if (idx >= 0) {
-            const tx = state.transactions[idx];
-            // Reverse automatic asset balance adjustment
-            adjustAssetFromTx(tx, -1);
-            state.transactions.splice(idx, 1);
-            saveState();
-            renderAll();
-            showToast('Transaksi dihapus');
-          }
-        });
-      });
-    }
-
-    function adjustAssetFromTx(tx, direction) {
-      const delta = Number(tx.amount || 0) * direction;
-      if (tx.type === 'saving') {
-        state.assets.ef = Math.max(0, Number(state.assets.ef || 0) + delta);
-      } else if (tx.type === 'invest') {
-        const name = (state.budgets.find(b => b.id === tx.categoryId)?.name || '').toLowerCase();
-        if (name.includes('dividen') || name.includes('schd')) {
-          state.assets.dividen = Math.max(0, Number(state.assets.dividen || 0) + delta);
-        } else if (name.includes('growth') || name.includes('qqq') || name.includes('spte') || name.includes('cndx') || name.includes('schg')) {
-          state.assets.growth = Math.max(0, Number(state.assets.growth || 0) + delta);
-        } else {
-          state.assets.fondasi = Math.max(0, Number(state.assets.fondasi || 0) + delta);
-        }
-      }
-    }
-
-    function syncAssetInputs(t) {
-      const map = [
-        ['assetEf', state.assets.ef],
-        ['assetSp500', state.assets.sp500],
-        ['assetFondasi', state.assets.fondasi],
-        ['assetDividen', state.assets.dividen],
-        ['assetGrowth', state.assets.growth]
-      ];
-      map.forEach(([id, val]) => {
+      bindings.forEach(([id, val]) => {
         const el = document.getElementById(id);
         if (document.activeElement !== el) el.value = val;
       });
-      document.getElementById('assetsTotalBadge').textContent = 'Total: ' + fmtRp(t.netWorth);
+
+      renderPortfolioChart();
     }
 
-    function renderDashboardCharts() {
-      const t = getTotals();
+    function renderPortfolioChart() {
+      const ctx = document.getElementById('chartPortfolio');
+      if (!ctx) return;
+      const p = getPortfolioTotals();
+      const items = [
+        { label: 'Dana Darurat', val: p.ef, color: '#2563eb' },
+        { label: 'XTB S&P 500 (Hold)', val: p.sp500, color: '#64748b' },
+        { label: 'ETF Fondasi (ACWI)', val: p.fondasi, color: '#059669' },
+        { label: 'ETF Dividen (SCHD)', val: p.dividen, color: '#d97706' },
+        { label: 'ETF Growth (QQQM)', val: p.growth, color: '#7c3aed' }
+      ].filter(x => x.val > 0);
 
-      // Budget Doughnut
-      const budgetCtx = document.getElementById('chartBudget');
-      if (budgetCtx) {
-        const dataVals = [t.needTotal, t.savingTotal, t.investTotal];
-        const labels = ['Kebutuhan Tetap', 'Dana Darurat', 'Investasi 3-ETF'];
-        const colors = ['#475569', '#2563eb', '#059669'];
-        if (t.unallocated > 0) {
-          dataVals.push(t.unallocated);
-          labels.push('Belum Teralokasi');
-          colors.push('#f59e0b');
+      if (charts.portfolio) charts.portfolio.destroy();
+      charts.portfolio = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: items.map(x => x.label),
+          datasets: [{ data: items.map(x => x.val), backgroundColor: items.map(x => x.color), borderWidth: 2, borderColor: '#ffffff' }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtRp(c.raw)}` } }
+          }
         }
-        if (charts.budget) charts.budget.destroy();
-        charts.budget = new Chart(budgetCtx, {
+      });
+    }
+
+    // Render Tab 2: Cash Flow (starts at Rp 0 each month)
+    function renderCashflowTab() {
+      const longLabel = fmtMonthLong(activeMonth);
+      document.getElementById('cfMonthLabel').textContent = longLabel;
+      document.getElementById('cfNetMonthName').textContent = longLabel;
+      document.getElementById('cfChartMonth').textContent = longLabel;
+      document.getElementById('cfListMonth').textContent = longLabel;
+
+      const mtx = getMonthTx(activeMonth);
+      const sumIn = mtx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const sumExp = mtx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const sumSave = mtx.filter(t => t.type === 'saving').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const sumInv = mtx.filter(t => t.type === 'invest').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalOut = sumExp + sumSave + sumInv;
+      const net = sumIn - totalOut;
+
+      document.getElementById('cfIncome').textContent = fmtRp(sumIn);
+      document.getElementById('cfExpense').textContent = fmtRp(sumExp);
+      document.getElementById('cfSaving').textContent = fmtRp(sumSave);
+      document.getElementById('cfInvest').textContent = fmtRp(sumInv);
+
+      const netVal = document.getElementById('cfNetValue');
+      const netSub = document.getElementById('cfNetSub');
+      netVal.textContent = fmtRp(net);
+      if (mtx.length === 0) {
+        netVal.className = 'text-xl font-extrabold text-slate-900 mt-0.5';
+        netSub.textContent = 'Bulan ini mulai dari Rp 0';
+        netSub.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600';
+      } else if (net >= 0) {
+        netVal.className = 'text-xl font-extrabold text-emerald-700 mt-0.5';
+        netSub.textContent = 'Arus kas surplus';
+        netSub.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700';
+      } else {
+        netVal.className = 'text-xl font-extrabold text-rose-600 mt-0.5';
+        netSub.textContent = 'Pengeluaran melebihi masuk';
+        netSub.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-rose-50 text-rose-700';
+      }
+
+      // Doughnut chart for outgoing allocations
+      const ctx = document.getElementById('chartCashflow');
+      const emptyEl = document.getElementById('cfChartEmpty');
+      const outItems = [
+        { label: 'Pengeluaran Bulanan', val: sumExp, color: '#e11d48' },
+        { label: 'Dana Darurat', val: sumSave, color: '#2563eb' },
+        { label: 'Investasi 3-ETF', val: sumInv, color: '#7c3aed' }
+      ].filter(x => x.val > 0);
+
+      if (charts.cashflow) charts.cashflow.destroy();
+      if (outItems.length === 0) {
+        emptyEl.classList.remove('hidden');
+        charts.cashflow = new Chart(ctx, {
           type: 'doughnut',
           data: {
-            labels,
-            datasets: [{ data: dataVals, backgroundColor: colors, borderWidth: 2, borderColor: '#ffffff' }]
+            labels: ['Belum ada data'],
+            datasets: [{ data: [1], backgroundColor: ['#e2e8f0'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+        });
+      } else {
+        emptyEl.classList.add('hidden');
+        charts.cashflow = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: outItems.map(x => x.label),
+            datasets: [{ data: outItems.map(x => x.val), backgroundColor: outItems.map(x => x.color), borderWidth: 2, borderColor: '#ffffff' }]
           },
           options: {
             responsive: true,
@@ -927,56 +927,201 @@
             cutout: '62%',
             plugins: {
               legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
-              tooltip: {
-                callbacks: {
-                  label: ctx => ` ${ctx.label}: ${fmtRp(ctx.raw)}`
-                }
-              }
+              tooltip: { callbacks: { label: c => ` ${c.label}: ${fmtRp(c.raw)}` } }
             }
           }
         });
       }
 
-      // Assets Doughnut
-      const assetsCtx = document.getElementById('chartAssets');
-      if (assetsCtx) {
-        const items = [
-          { label: 'Dana Darurat', val: state.assets.ef, color: '#2563eb' },
-          { label: 'XTB S&P 500 (Hold)', val: state.assets.sp500, color: '#64748b' },
-          { label: 'ETF Fondasi', val: state.assets.fondasi, color: '#059669' },
-          { label: 'ETF Dividen', val: state.assets.dividen, color: '#d97706' },
-          { label: 'ETF Growth', val: state.assets.growth, color: '#7c3aed' }
-        ].filter(x => x.val > 0);
+      // Category breakdown list
+      const brEl = document.getElementById('cfCategoryBreakdown');
+      const byCat = {};
+      mtx.filter(t => t.type !== 'income').forEach(t => {
+        const lbl = getCategoryLabel(t.type, t.categoryId, t.categoryLabel);
+        const key = `${t.type}::${lbl}`;
+        if (!byCat[key]) byCat[key] = { label: lbl, type: t.type, total: 0 };
+        byCat[key].total += Number(t.amount || 0);
+      });
+      const brList = Object.values(byCat).sort((a, b) => b.total - a.total);
+      if (!brList.length) {
+        brEl.innerHTML = `<p class="text-slate-400 italic py-4 text-center">Belum ada alokasi di ${longLabel}.</p>`;
+      } else {
+        brEl.innerHTML = brList.map(item => {
+          const pct = totalOut > 0 ? Math.round((item.total / totalOut) * 100) : 0;
+          const meta = TYPE_META[item.type] || TYPE_META.expense;
+          const barColor = item.type === 'saving' ? 'bg-blue-600' : item.type === 'invest' ? 'bg-violet-600' : 'bg-rose-500';
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between gap-2">
+                <span class="font-semibold text-slate-800 truncate">${escapeHtml(item.label)}</span>
+                <span class="font-bold ${meta.amtCls} shrink-0">${fmtRp(item.total)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
-        if (charts.assets) charts.assets.destroy();
-        charts.assets = new Chart(assetsCtx, {
-          type: 'doughnut',
+      // Filtered transaction history
+      const filterType = document.getElementById('filterCfType').value;
+      const filtered = mtx
+        .filter(t => filterType === 'all' || t.type === filterType)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
+
+      const listEl = document.getElementById('cfTxList');
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi di ${longLabel}. Tambah lewat tab <strong>Input</strong>.</p>`;
+      } else {
+        listEl.innerHTML = filtered.map(t => {
+          const meta = TYPE_META[t.type] || TYPE_META.expense;
+          const lbl = getCategoryLabel(t.type, t.categoryId, t.categoryLabel);
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(lbl)}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${meta.badgeCls}">${meta.label}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(t.date)}${t.note ? ' · ' + escapeHtml(t.note) : ''}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-bold ${meta.amtCls}">${meta.sign}${fmtRp(t.amount)}</span>
+                <button type="button" data-tx-del="${t.id}" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-tx-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = state.transactions.findIndex(x => x.id === btn.dataset.txDel);
+            if (idx >= 0) {
+              const tx = state.transactions[idx];
+              adjustPortfolioFromTx(tx, -1);
+              state.transactions.splice(idx, 1);
+              saveState();
+              renderAll();
+              showToast('Transaksi dihapus & portofolio disesuaikan');
+            }
+          });
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Tab 3: Input
+    function setInputType(type) {
+      inputType = type;
+      document.querySelectorAll('.input-type-btn').forEach(btn => {
+        const t = btn.dataset.inputType;
+        if (t === type) {
+          btn.className = `input-type-btn px-3 py-2.5 rounded-xl border-2 text-xs font-bold transition ${TYPE_META[t].activeBtn}`;
+        } else {
+          btn.className = 'input-type-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold transition';
+        }
+      });
+      const sel = document.getElementById('inCategory');
+      const items = CATEGORIES[type] || [];
+      sel.innerHTML = items.map(c => `<option value="${c.id}">${escapeHtml(c.label)}</option>`).join('');
+    }
+
+    function resetInputFormToZero() {
+      document.getElementById('inAmount').value = 0;
+      document.getElementById('inNote').value = '';
+    }
+
+    // Render Tab 4: Tracking (All-time + Simulation)
+    function renderTrackingTab() {
+      const monthSet = new Set(state.transactions.map(t => (t.date || '').slice(0, 7)).filter(Boolean));
+      if (monthSet.size === 0) monthSet.add(getCurrentMonthKey());
+      const monthKeys = Array.from(monthSet).sort();
+
+      const allIn = state.transactions.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const allExp = state.transactions.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const allSave = state.transactions.filter(t => t.type === 'saving').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const allInv = state.transactions.filter(t => t.type === 'invest').reduce((s, t) => s + Number(t.amount || 0), 0);
+      const p = getPortfolioTotals();
+
+      document.getElementById('trAllIn').textContent = fmtRp(allIn);
+      document.getElementById('trMonthsCount').textContent = `${monthKeys.length} bulan terpantau`;
+      document.getElementById('trAllExp').textContent = fmtRp(allExp);
+      document.getElementById('trAllSave').textContent = fmtRp(allSave);
+      document.getElementById('trEfNow').textContent = `Saldo: ${fmtCompactRp(p.ef)}`;
+      document.getElementById('trAllInv').textContent = fmtRp(allInv);
+      document.getElementById('trNetNow').textContent = `Aset: ${fmtCompactRp(p.netWorth)}`;
+      document.getElementById('trTxCount').textContent = `${state.transactions.length} transaksi`;
+
+      const rowsData = monthKeys.map(mk => {
+        const mtx = getMonthTx(mk);
+        const mIn = mtx.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const mExp = mtx.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const mSave = mtx.filter(t => t.type === 'saving').reduce((s, t) => s + Number(t.amount || 0), 0);
+        const mInv = mtx.filter(t => t.type === 'invest').reduce((s, t) => s + Number(t.amount || 0), 0);
+        return { mk, mIn, mExp, mSave, mInv, net: mIn - (mExp + mSave + mInv) };
+      });
+
+      const tbody = document.getElementById('trTableBody');
+      tbody.innerHTML = rowsData.slice().reverse().map(r => `
+        <tr class="hover:bg-slate-50 cursor-pointer transition" data-jump-cf="${r.mk}">
+          <td class="py-2.5 pr-3 font-semibold text-emerald-700">${fmtMonthLong(r.mk)}</td>
+          <td class="py-2.5 px-2 text-right text-emerald-700 font-medium">${fmtRp(r.mIn)}</td>
+          <td class="py-2.5 px-2 text-right text-rose-600 font-medium">${fmtRp(r.mExp)}</td>
+          <td class="py-2.5 px-2 text-right text-blue-700 font-medium">${fmtRp(r.mSave)}</td>
+          <td class="py-2.5 px-2 text-right text-violet-700 font-medium">${fmtRp(r.mInv)}</td>
+          <td class="py-2.5 pl-2 text-right font-bold ${r.net < 0 ? 'text-rose-600' : 'text-slate-900'}">${fmtRp(r.net)}</td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-jump-cf]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          activeMonth = tr.dataset.jumpCf;
+          switchTab('cashflow');
+          showToast(`Membuka Cash Flow ${fmtMonthLong(activeMonth)}`);
+        });
+      });
+
+      // Bar chart
+      const ctx = document.getElementById('chartTracking');
+      if (ctx) {
+        if (charts.tracking) charts.tracking.destroy();
+        charts.tracking = new Chart(ctx, {
+          type: 'bar',
           data: {
-            labels: items.map(x => x.label),
-            datasets: [{ data: items.map(x => x.val), backgroundColor: items.map(x => x.color), borderWidth: 2, borderColor: '#ffffff' }]
+            labels: rowsData.map(r => fmtMonthShort(r.mk)),
+            datasets: [
+              { label: 'Uang Masuk', data: rowsData.map(r => r.mIn), backgroundColor: '#059669', borderRadius: 6 },
+              { label: 'Pengeluaran', data: rowsData.map(r => r.mExp), backgroundColor: '#e11d48', borderRadius: 6 },
+              { label: 'Dana Darurat', data: rowsData.map(r => r.mSave), backgroundColor: '#2563eb', borderRadius: 6 },
+              { label: '3-ETF Baru', data: rowsData.map(r => r.mInv), backgroundColor: '#7c3aed', borderRadius: 6 }
+            ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '62%',
             plugins: {
               legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
-              tooltip: {
-                callbacks: {
-                  label: ctx => ` ${ctx.label}: ${fmtRp(ctx.raw)}`
-                }
-              }
+              tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmtRp(c.raw)}` } }
+            },
+            scales: {
+              y: { beginAtZero: true, ticks: { callback: v => fmtCompactRp(v), font: { size: 10 } } },
+              x: { ticks: { font: { size: 11 } } }
             }
           }
         });
       }
+
+      renderProjectionChart();
     }
 
     function renderProjectionChart() {
       const ctx = document.getElementById('chartProjection');
       if (!ctx) return;
 
-      const t = getTotals();
+      const p = getPortfolioTotals();
       const years = Number(state.sim.years || 15);
       const rate = Number(state.sim.rate || 10);
       const autoStepUp = Boolean(state.sim.autoStepUp);
@@ -984,41 +1129,34 @@
       document.getElementById('simYearsLabel').textContent = `${years} tahun`;
       document.getElementById('simRateLabel').textContent = `${rate}%`;
 
-      const startBalance = Number(state.assets.sp500 || 0) + t.etfNewTotal;
+      const startBalance = p.investTotal;
       const monthlyRate = rate / 100 / 12;
-      const switchMonth = t.months6m !== null ? t.months6m : Infinity;
+      const switchMonth = p.months6m;
+      const baseContrib = 1500000;
+      const stepUpContrib = 3000000;
 
-      const labels = [];
-      const balanceSeries = [];
-      const principalSeries = [];
-
+      const labels = ['Thn 0'];
+      const balSeries = [Math.round(startBalance)];
+      const prinSeries = [Math.round(startBalance)];
       let bal = startBalance;
-      let principal = startBalance;
-
-      labels.push('Thn 0');
-      balanceSeries.push(Math.round(bal));
-      principalSeries.push(Math.round(principal));
+      let prin = startBalance;
 
       for (let y = 1; y <= years; y++) {
         for (let m = 1; m <= 12; m++) {
-          const totalMonth = (y - 1) * 12 + m;
-          const contrib = (autoStepUp && totalMonth > switchMonth) ? (t.investTotal + t.savingTotal) : t.investTotal;
+          const totalM = (y - 1) * 12 + m;
+          const contrib = (autoStepUp && totalM > switchMonth) ? stepUpContrib : baseContrib;
           bal = bal * (1 + monthlyRate) + contrib;
-          principal += contrib;
+          prin += contrib;
         }
         labels.push('Thn ' + y);
-        balanceSeries.push(Math.round(bal));
-        principalSeries.push(Math.round(principal));
+        balSeries.push(Math.round(bal));
+        prinSeries.push(Math.round(prin));
       }
 
       document.getElementById('simFinalValue').textContent = fmtRp(bal);
-
-      const noteEl = document.getElementById('simNote');
-      if (autoStepUp && switchMonth !== Infinity && switchMonth > 0) {
-        noteEl.textContent = `Simulasi dimulai dari ${fmtRp(startBalance)}, setor ${fmtRp(t.investTotal)}/bln selama ${switchMonth} bulan pertama, lalu naik jadi ${fmtRp(t.investTotal + t.savingTotal)}/bln setelah dana darurat 6 bulan penuh.`;
-      } else {
-        noteEl.textContent = `Simulasi dimulai dari ${fmtRp(startBalance)} dengan setoran rutin ${fmtRp(t.investTotal)}/bln (asumsi return ${rate}%/tahun bersifat ilustratif, tidak dijamin).`;
-      }
+      document.getElementById('simNote').textContent = autoStepUp && switchMonth > 0
+        ? `Asumsi setor Rp 1,5 jt/bln selama ${switchMonth} bulan pertama lalu naik jadi Rp 3 jt/bln setelah dana darurat 6 bulan penuh (return ${rate}%/thn bersifat ilustratif).`
+        : `Asumsi setor rutin Rp 1,5 jt/bln dengan return ${rate}%/thn (ilustratif, tidak dijamin).`;
 
       if (charts.projection) charts.projection.destroy();
       charts.projection = new Chart(ctx, {
@@ -1027,8 +1165,8 @@
           labels,
           datasets: [
             {
-              label: 'Proyeksi Nilai Portofolio',
-              data: balanceSeries,
+              label: 'Proyeksi Nilai Investasi',
+              data: balSeries,
               borderColor: '#059669',
               backgroundColor: 'rgba(5, 150, 105, 0.12)',
               fill: true,
@@ -1037,7 +1175,7 @@
             },
             {
               label: 'Total Modal Disetor',
-              data: principalSeries,
+              data: prinSeries,
               borderColor: '#64748b',
               borderDash: [5, 5],
               fill: false,
@@ -1052,90 +1190,52 @@
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
-            tooltip: {
-              callbacks: {
-                label: ctx => ` ${ctx.dataset.label}: ${fmtRp(ctx.raw)}`
-              }
-            }
+            tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${fmtRp(c.raw)}` } }
           },
           scales: {
-            y: {
-              ticks: {
-                callback: v => fmtCompactRp(v),
-                font: { size: 10 }
-              }
-            },
-            x: {
-              ticks: { font: { size: 10 } }
-            }
+            y: { ticks: { callback: v => fmtCompactRp(v), font: { size: 10 } } },
+            x: { ticks: { font: { size: 10 } } }
           }
         }
       });
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function renderAll() {
+      renderPortfolioTab();
+      renderCashflowTab();
+      renderTrackingTab();
+      if (window.lucide) lucide.createIcons();
     }
 
-    // Wire Event Listeners
     function initEvents() {
       document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+      document.getElementById('btnQuickGoInput').addEventListener('click', () => switchTab('input'));
 
-      document.getElementById('btnGoTransactions').addEventListener('click', () => switchTab('transactions'));
-
-      document.getElementById('inputIncome').addEventListener('change', e => {
-        state.income = Math.max(0, Number(e.target.value) || 0);
-        saveState();
-        renderAll();
+      // Month switcher in Cash Flow tab
+      document.getElementById('btnPrevMonth').addEventListener('click', () => {
+        activeMonth = shiftMonth(activeMonth, -1);
+        renderCashflowTab();
       });
-
-      document.getElementById('formAddBudget').addEventListener('submit', e => {
-        e.preventDefault();
-        const name = document.getElementById('newBudgetName').value.trim();
-        const group = document.getElementById('newBudgetGroup').value;
-        const amount = Math.max(0, Number(document.getElementById('newBudgetAmount').value) || 0);
-        if (!name) return;
-        state.budgets.push({ id: 'b_' + Date.now(), name, group, amount });
-        e.target.reset();
-        saveState();
-        renderAll();
-        showToast(`Pos "${name}" ditambahkan`);
+      document.getElementById('btnNextMonth').addEventListener('click', () => {
+        activeMonth = shiftMonth(activeMonth, 1);
+        renderCashflowTab();
       });
-
-      document.getElementById('txType').addEventListener('change', populateTxCategories);
-      document.getElementById('filterTxType').addEventListener('change', renderTransactions);
-      document.getElementById('filterTxSearch').addEventListener('input', renderTransactions);
-
-      document.getElementById('formAddTx').addEventListener('submit', e => {
-        e.preventDefault();
-        const date = document.getElementById('txDate').value;
-        const type = document.getElementById('txType').value;
-        const categoryId = document.getElementById('txCategory').value;
-        const amount = Math.max(0, Number(document.getElementById('txAmount').value) || 0);
-        const note = document.getElementById('txNote').value.trim();
-        if (!amount || amount <= 0) return;
-
-        const tx = { id: 'tx_' + Date.now(), date, type, categoryId, amount, note };
-        state.transactions.push(tx);
-        adjustAssetFromTx(tx, 1);
-
-        document.getElementById('txAmount').value = '';
-        document.getElementById('txNote').value = '';
-        saveState();
-        renderAll();
-        showToast('Transaksi tersimpan & saldo diperbarui!');
+      document.getElementById('btnTodayMonth').addEventListener('click', () => {
+        activeMonth = getCurrentMonthKey();
+        renderCashflowTab();
       });
+      document.getElementById('filterCfType').addEventListener('change', renderCashflowTab);
 
-      const assetBindings = [
+      // Portfolio manual edits
+      [
         ['assetEf', 'ef'],
         ['assetSp500', 'sp500'],
         ['assetFondasi', 'fondasi'],
         ['assetDividen', 'dividen'],
         ['assetGrowth', 'growth']
-      ];
-      assetBindings.forEach(([id, key]) => {
+      ].forEach(([id, key]) => {
         document.getElementById(id).addEventListener('change', e => {
           state.assets[key] = Math.max(0, Number(e.target.value) || 0);
           saveState();
@@ -1143,6 +1243,77 @@
         });
       });
 
+      // Input Tab controls
+      document.querySelectorAll('.input-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => setInputType(btn.dataset.inputType));
+      });
+      document.querySelectorAll('[data-quick-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('inAmount');
+          const cur = Math.max(0, Number(inp.value) || 0);
+          inp.value = cur + Number(btn.dataset.quickAdd);
+        });
+      });
+      document.getElementById('btnClearAmount').addEventListener('click', () => {
+        document.getElementById('inAmount').value = 0;
+      });
+
+      // Open confirmation modal on submit
+      document.getElementById('formInputValue').addEventListener('submit', e => {
+        e.preventDefault();
+        const amount = Math.max(0, Number(document.getElementById('inAmount').value) || 0);
+        const date = document.getElementById('inDate').value || getTodayDateStr();
+        const categoryId = document.getElementById('inCategory').value;
+        const note = document.getElementById('inNote').value.trim();
+        if (amount <= 0) {
+          showToast('Masukkan nominal lebih dari Rp 0 dulu.');
+          return;
+        }
+        const categoryLabel = getCategoryLabel(inputType, categoryId);
+        pendingTx = { id: 'tx_' + Date.now(), date, type: inputType, categoryId, categoryLabel, amount, note };
+
+        document.getElementById('confirmTypeLabel').textContent = TYPE_META[inputType].label;
+        document.getElementById('confirmCatLabel').textContent = categoryLabel;
+        document.getElementById('confirmDateLabel').textContent = date;
+        document.getElementById('confirmAmountLabel').textContent = fmtRp(amount);
+        if (note) {
+          document.getElementById('confirmNoteRow').classList.remove('hidden');
+          document.getElementById('confirmNoteLabel').textContent = note;
+        } else {
+          document.getElementById('confirmNoteRow').classList.add('hidden');
+        }
+        const modal = document.getElementById('confirmTxModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+        const modal = document.getElementById('confirmTxModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        pendingTx = null;
+      });
+
+      document.getElementById('btnConfirmSave').addEventListener('click', () => {
+        if (!pendingTx) return;
+        state.transactions.push(pendingTx);
+        adjustPortfolioFromTx(pendingTx, 1);
+        activeMonth = pendingTx.date.slice(0, 7) || activeMonth;
+        saveState();
+
+        const savedMsg = `${TYPE_META[pendingTx.type].label}: ${fmtRp(pendingTx.amount)} tersimpan!`;
+        pendingTx = null;
+        resetInputFormToZero();
+
+        const modal = document.getElementById('confirmTxModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+
+        renderAll();
+        showToast(savedMsg + ' Input direset ke Rp 0.');
+      });
+
+      // Simulation sliders
       document.getElementById('simYears').addEventListener('input', e => {
         state.sim.years = Number(e.target.value);
         saveState();
@@ -1159,7 +1330,7 @@
         renderProjectionChart();
       });
 
-      // Export JSON
+      // Export & Import JSON
       document.getElementById('btnExport').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -1173,7 +1344,6 @@
         showToast('Backup JSON diunduh');
       });
 
-      // Import JSON
       document.getElementById('inputImport').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1181,12 +1351,13 @@
         reader.onload = ev => {
           try {
             const data = JSON.parse(ev.target.result);
-            if (data && typeof data.income === 'number' && Array.isArray(data.budgets) && data.assets) {
+            if (data && data.assets) {
+              const base = makeDefaultState();
               state = {
-                ...clone(DEFAULT_STATE),
+                ...base,
                 ...data,
-                assets: { ...clone(DEFAULT_STATE.assets), ...data.assets },
-                sim: { ...clone(DEFAULT_STATE.sim), ...(data.sim || {}) },
+                assets: { ...base.assets, ...data.assets },
+                sim: { ...base.sim, ...(data.sim || {}) },
                 transactions: Array.isArray(data.transactions) ? data.transactions : []
               };
               saveState();
@@ -1203,31 +1374,30 @@
         e.target.value = '';
       });
 
-      // Reset Modal
-      const modal = document.getElementById('resetModal');
+      // Reset modal
+      const resetModal = document.getElementById('resetModal');
       document.getElementById('btnResetOpen').addEventListener('click', () => {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
       });
       document.getElementById('btnResetCancel').addEventListener('click', () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
       });
       document.getElementById('btnResetConfirm').addEventListener('click', () => {
-        state = clone(DEFAULT_STATE);
+        state = makeDefaultState();
+        activeMonth = getCurrentMonthKey();
         saveState();
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        resetInputFormToZero();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
         renderAll();
         showToast('Data dikembalikan ke awal');
       });
 
-      // Set default date today
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      document.getElementById('txDate').value = `${yyyy}-${mm}-${dd}`;
+      // Init default Input tab state
+      document.getElementById('inDate').value = getTodayDateStr();
+      setInputType('invest');
     }
 
     initEvents();
