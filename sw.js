@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anggaran-3etf-cache-v6';
+const CACHE_NAME = 'anggaran-3etf-cache-v7';
 const CORE_ASSETS = [
   './',
   './index.html',

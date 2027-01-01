@@ -283,6 +283,131 @@
 
     .text-muted { color: var(--text-secondary); }
     .text-main { color: var(--text-primary); }
+
+    /* === Floating Bottom Liquid Glass Pill Dock (Draggable Lens) === */
+    .floating-dock-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(calc(100% - 24px), 440px);
+      z-index: 40;
+      pointer-events: none;
+    }
+    .dock-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 5px;
+      border-radius: 9999px;
+      background: rgba(18, 18, 22, 0.78);
+      backdrop-filter: blur(28px) saturate(210%);
+      -webkit-backdrop-filter: blur(28px) saturate(210%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html:not(.dark) .dock-track {
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    /* Liquid Glass Lens Thumb */
+    .dock-lens {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 4);
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08) 65%, rgba(16, 185, 129, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(8px) brightness(1.18) saturate(150%);
+      -webkit-backdrop-filter: blur(8px) brightness(1.18) saturate(150%);
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform;
+      transform-origin: center center;
+      transition:
+        transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+    }
+    html:not(.dark) .dock-lens {
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.72) 70%, rgba(16, 185, 129, 0.10));
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 4px 14px rgba(15, 23, 42, 0.12),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+    }
+    .dock-lens.is-dragging {
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
+      border-color: rgba(255, 255, 255, 0.52);
+      background: radial-gradient(circle at 35% 20%, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.12) 60%, rgba(16, 185, 129, 0.20));
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.60),
+        0 0 20px rgba(52, 211, 153, 0.22),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.12);
+    }
+
+    /* Tab item inside floating dock */
+    .dock-btn {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 4px;
+      border-radius: 9999px;
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: color 0.22s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: auto;
+    }
+    .dock-btn svg {
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .dock-btn.is-active {
+      color: #34d399;
+    }
+    html:not(.dark) .dock-btn.is-active {
+      color: #059669;
+    }
+    .dock-btn.is-lens-hover {
+      color: #ffffff;
+      transform: scale(1.12);
+    }
+    html:not(.dark) .dock-btn.is-lens-hover {
+      color: #047857;
+      transform: scale(1.12);
+    }
+    .dock-btn.is-active svg,
+    .dock-btn.is-lens-hover svg {
+      transform: translateY(-1px) scale(1.06);
+    }
+
+    /* Add safe bottom space so footer & cards clear the floating pill dock */
+    .dock-spacer {
+      height: 86px;
+    }
+    /* Lift toast slightly above the floating dock */
+    #toast {
+      bottom: 88px !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -326,28 +451,7 @@
       </div>
     </div>
 
-    <!-- Fluid Sliding Pill Navigation -->
-    <div class="max-w-4xl mx-auto px-4 pb-3">
-      <nav class="seg-track" aria-label="Navigasi utama">
-        <div id="segThumb" class="seg-thumb"></div>
-        <button type="button" data-tab="portfolio" data-index="0" class="seg-btn is-active flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 px-1 text-[11px] sm:text-xs font-semibold">
-          <i data-lucide="briefcase" class="w-4 h-4"></i>
-          <span>Portofolio</span>
-        </button>
-        <button type="button" data-tab="cashflow" data-index="1" class="seg-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 px-1 text-[11px] sm:text-xs font-semibold">
-          <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-          <span>Cash Flow</span>
-        </button>
-        <button type="button" data-tab="input" data-index="2" class="seg-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 px-1 text-[11px] sm:text-xs font-semibold">
-          <i data-lucide="plus-circle" class="w-4 h-4"></i>
-          <span>Input</span>
-        </button>
-        <button type="button" data-tab="tracking" data-index="3" class="seg-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 py-2 px-1 text-[11px] sm:text-xs font-semibold">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-          <span>Tracking</span>
-        </button>
-      </nav>
-    </div>
+
   </header>
 
   <!-- Main Content -->
@@ -750,6 +854,31 @@
     Data tersimpan lokal di perangkat (gratis &amp; tanpa server). Gunakan <strong>Backup</strong> untuk cadangan JSON.
   </footer>
 
+  <div class="dock-spacer" aria-hidden="true"></div>
+
+  <!-- Floating Bottom Liquid Glass Pill Dock (Tap or Press & Drag!) -->
+  <div class="floating-dock-wrap">
+    <nav id="dockTrack" class="dock-track" aria-label="Navigasi utama">
+      <div id="dockLens" class="dock-lens"></div>
+      <button type="button" data-tab="portfolio" data-index="0" class="dock-btn is-active">
+        <i data-lucide="briefcase" class="w-4 h-4"></i>
+        <span>Portofolio</span>
+      </button>
+      <button type="button" data-tab="cashflow" data-index="1" class="dock-btn">
+        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+        <span>Cash Flow</span>
+      </button>
+      <button type="button" data-tab="input" data-index="2" class="dock-btn">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        <span>Input</span>
+      </button>
+      <button type="button" data-tab="tracking" data-index="3" class="dock-btn">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Tracking</span>
+      </button>
+    </nav>
+  </div>
+
   <!-- Liquid Glass Confirmation Modal -->
   <div id="confirmTxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-md p-4">
     <div class="modal-sheet glass-card max-w-sm w-full p-5 space-y-4">
@@ -1068,7 +1197,28 @@
       }
     }
 
-    // Tab Navigation with fluid sliding pill
+    // Tab Navigation with Floating Liquid Glass Lens
+    const TAB_ORDER = ['portfolio', 'cashflow', 'input', 'tracking'];
+
+    function moveDockLensToIndex(idx, animate = true) {
+      const lens = document.getElementById('dockLens');
+      if (!lens) return;
+      if (!animate) lens.classList.add('is-dragging');
+      else lens.classList.remove('is-dragging');
+      lens.style.transform = `translateX(${idx * 100}%) scale(1, 1)`;
+    }
+
+    function updateDockActiveClass(tabId) {
+      document.querySelectorAll('.dock-btn').forEach(btn => {
+        btn.classList.remove('is-lens-hover');
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('is-active');
+        } else {
+          btn.classList.remove('is-active');
+        }
+      });
+    }
+
     function switchTab(tabId) {
       activeTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(p => {
@@ -1082,26 +1232,86 @@
         panel.classList.add('panel-enter');
       }
 
-      let activeIdx = 0;
-      document.querySelectorAll('.seg-btn').forEach(btn => {
-        if (btn.dataset.tab === tabId) {
-          btn.classList.add('is-active');
-          activeIdx = Number(btn.dataset.index || 0);
-        } else {
-          btn.classList.remove('is-active');
-        }
-      });
-
-      const thumb = document.getElementById('segThumb');
-      if (thumb) {
-        thumb.style.transform = `translateX(${activeIdx * 100}%)`;
-      }
+      const activeIdx = Math.max(0, TAB_ORDER.indexOf(tabId));
+      updateDockActiveClass(tabId);
+      moveDockLensToIndex(activeIdx, true);
 
       if (tabId === 'portfolio') renderPortfolioChart();
       if (tabId === 'cashflow') renderCashflowTab();
       if (tabId === 'input') updateSourceBalanceHint();
       if (tabId === 'tracking') renderTrackingTab();
       if (window.lucide) lucide.createIcons();
+    }
+
+    function initDraggableDock() {
+      const track = document.getElementById('dockTrack');
+      const lens = document.getElementById('dockLens');
+      if (!track || !lens) return;
+
+      let dragging = false;
+      let startX = 0;
+      let didDrag = false;
+      let currentHoverIdx = 0;
+
+      function getClampedLensPercent(clientX) {
+        const rect = track.getBoundingClientRect();
+        const innerW = rect.width - 10;
+        const tabW = innerW / 4;
+        const relX = clientX - (rect.left + 5) - tabW / 2;
+        const maxOffset = tabW * 3;
+        const clamped = Math.max(0, Math.min(maxOffset, relX));
+        const percentX = tabW > 0 ? (clamped / tabW) * 100 : 0;
+        const nearestIdx = Math.max(0, Math.min(3, Math.round(clamped / tabW)));
+        return { percentX, nearestIdx };
+      }
+
+      function highlightHover(idx) {
+        currentHoverIdx = idx;
+        document.querySelectorAll('.dock-btn').forEach(btn => {
+          if (Number(btn.dataset.index) === idx) {
+            btn.classList.add('is-lens-hover');
+          } else {
+            btn.classList.remove('is-lens-hover');
+          }
+        });
+      }
+
+      track.addEventListener('pointerdown', e => {
+        dragging = true;
+        didDrag = false;
+        startX = e.clientX;
+        track.setPointerCapture(e.pointerId);
+        const { percentX, nearestIdx } = getClampedLensPercent(e.clientX);
+        lens.classList.add('is-dragging');
+        lens.style.transform = `translateX(${percentX}%) scale(1.09, 1.24)`;
+        highlightHover(nearestIdx);
+      });
+
+      track.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        if (Math.abs(e.clientX - startX) > 6) didDrag = true;
+        const { percentX, nearestIdx } = getClampedLensPercent(e.clientX);
+        lens.style.transform = `translateX(${percentX}%) scale(1.09, 1.24)`;
+        highlightHover(nearestIdx);
+      });
+
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        try { track.releasePointerCapture(e.pointerId); } catch (err) {}
+        lens.classList.remove('is-dragging');
+        const { nearestIdx } = getClampedLensPercent(e.clientX);
+        const targetTab = TAB_ORDER[nearestIdx] || 'portfolio';
+        document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('is-lens-hover'));
+        if (didDrag || targetTab !== activeTab) {
+          switchTab(targetTab);
+        } else {
+          moveDockLensToIndex(nearestIdx, true);
+        }
+      }
+
+      track.addEventListener('pointerup', endDrag);
+      track.addEventListener('pointercancel', endDrag);
     }
 
     // Tab 1: Portfolio
@@ -1581,9 +1791,7 @@
         renderAll();
       });
 
-      document.querySelectorAll('.seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+      initDraggableDock();
       document.getElementById('btnQuickGoInput').addEventListener('click', () => switchTab('input'));
 
       document.getElementById('btnPrevMonth').addEventListener('click', () => {
